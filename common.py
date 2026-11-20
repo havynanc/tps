@@ -533,22 +533,24 @@ def fitfunc_quartic(x, p, *args, quantize=False):
         return int(term1) + int(term2)
 
 name_resfit = 'resfit'
-parlimits_resfit = [[0, 100], [0.005, 0.1]]
+parlimits_resfit = [[0, 500], [0.005, 0.1]]
 initparams_resfit = [100, 0.1]
 def fitfunc_resfit(x, p, *args, quantize=False):
+    minres = int(args[0])
     if not quantize:
-        return max(16, p[0] + p[1]*abs(x[0]))
+        return max(minres, p[0] + p[1]*abs(x[0]))
     else:
-        return max(16, int(p[0]) + int(p[1]*abs(x[0])))
+        return max(minres, int(p[0]) + int(p[1]*abs(x[0])))
 
 name_fullresfit = 'fullresfit'
-parlimits_fullresfit = [[0, 100], [3e-7, 0.1]]
-initparams_fullresfit = [100, 0.1]
+parlimits_fullresfit = [[0, 50000], [3e-7, 0.1]]
+initparams_fullresfit = [10000, 0.1]
 def fitfunc_fullresfit(x, p, *args, quantize=False):
+    minres = int(args[0])
     if not quantize:
-        return max(16, np.sqrt(p[0] + p[1]*abs(x[0])**2))
+        return max(minres, np.sqrt(p[0] + p[1]*abs(x[0])**2))
     else:
-        return max(16, np.sqrt(int(p[0]) + int(p[1]*abs(x[0])**2)))
+        return max(minres, np.sqrt(int(p[0]) + int(p[1]*abs(x[0])**2)))
 
 fitfuncs_info = {name_linear: {'parlimits': parlimits_linear, 'initparams': initparams_linear, 'fitfunc': fitfunc_linear}, 
                  name_quadratic: {'parlimits': parlimits_quadratic, 'initparams': initparams_quadratic, 'fitfunc': fitfunc_quadratic}, 
