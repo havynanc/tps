@@ -2,7 +2,7 @@ import numpy as np
 import ROOT
 import os
 import argparse
-from common import barrel_limits, load_module_from_file, get_command_and_commit, tf_layers, prop_coord_axis_titles, phib_layers, phib_to_phi_layer_map
+from common import barrel_limits, load_module_from_file, get_command_and_commit, tf_layers, prop_coord_axis_titles, phib_layers, phib_to_phi_layer_map, endcap_rpc_layers
 
 
 
@@ -46,7 +46,7 @@ def format_graph_command_info(barrel_file, endcap_file):
 
 
 
-def clean_and_interpolate_graphs(barrel_graph, endcap_graph, trash_eta_zones, sample_eta, barrel_limit, zero_barrel, zero_endcap):
+def clean_and_interpolate_graphs(barrel_graph, endcap_graph, trash_eta_zones, sample_eta, barrel_limit, zero_barrel, zero_endcap, endcap_snap_boundary):
 
     if barrel_graph is None:
         barrel_graph = endcap_graph
@@ -104,6 +104,23 @@ def clean_and_interpolate_graphs(barrel_graph, endcap_graph, trash_eta_zones, sa
         else:
             table[i] = y_max_eta_eval
 
+    # for RPCs in the endcap, if we have fit res for each station/ring, it makes more sense to have a constant value
+    # will need to rethink a more general form if I do this for barrel or forward endcap as well
+    if endcap_snap_boundary is not None:
+        snap_idx = 0
+        snap_value = upper_eta_graph.GetPointY(snap_idx)
+        snap_bound = upper_eta_graph.GetPointX(snap_idx) + upper_eta_graph.GetErrorX(snap_idx)
+        for i, eta in enumerate(sample_eta):
+            if eta < barrel_limit:
+                continue
+            if eta >= endcap_snap_boundary:
+                break
+            if (eta >= snap_bound) and (snap_idx < upper_eta_graph.GetN() - 1):
+                snap_idx += 1
+                snap_value = upper_eta_graph.GetPointY(snap_idx)
+                snap_bound = upper_eta_graph.GetPointX(snap_idx) + upper_eta_graph.GetErrorX(snap_idx)
+            table[i] = snap_value
+
     interpo_graph = ROOT.TGraph()
     interpo_graph.SetName(lower_eta_graph.GetName())
     interpo_graph.SetTitle(lower_eta_graph.GetTitle())
@@ -134,6 +151,7 @@ def parseArgs(argv=None):
     parser.add_argument('--zeroOverrideBarrel', type=int, nargs='+', default=[], help='layers for which to override barrel fit coeffs with 0')
     parser.add_argument('--zeroOverrideEndcap', type=int, nargs='+', default=[], help='layers for which to override endcap fit coeffs with 0')
     parser.add_argument('--replacePhibBarrelLayers', action='store_true', help='fill barrel LUTs corresponding to phib layers with their phi layer counterparts instead')
+    parser.add_argument('--constantEndcapRPCs', action='store_true', help='find a single value for each endcap rpc ring instead of interpolating between them')
     args = parser.parse_args(argv)
     return args
 
@@ -159,6 +177,8 @@ def main():
     factor_bits = config.factor_bits
     lut_bits = config.lut_bits
     trash_eta_zones_by_layer = config.trash_eta_zones_by_layer
+    if args.constantEndcapRPCs:
+        endcap_rpc_bounds = config.endcap_rpc_bounds
 
     zero_override_barrel = args.zeroOverrideBarrel
     zero_override_endcap = args.zeroOverrideEndcap
@@ -240,7 +260,11 @@ def main():
         trash_eta_zones = trash_eta_zones_by_layer[layer]
         zero_barrel = layer in zero_override_barrel
         zero_endcap = layer in zero_override_endcap
-        table, interpo_graph, barrel_graph, endcap_graph = clean_and_interpolate_graphs(barrel_graph, endcap_graph, trash_eta_zones, sample_eta, barrel_limits[layer], zero_barrel, zero_endcap)
+        if args.constantEndcapRPCs and (layer in endcap_rpc_layers):
+            endcap_snap_boundary = endcap_rpc_bounds[layer]
+        else:
+            endcap_snap_boundary = None
+        table, interpo_graph, barrel_graph, endcap_graph = clean_and_interpolate_graphs(barrel_graph, endcap_graph, trash_eta_zones, sample_eta, barrel_limits[layer], zero_barrel, zero_endcap, endcap_snap_boundary)
         
         # save diagnostic plot
         interpo_graph.Draw('AL')

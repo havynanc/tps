@@ -380,6 +380,7 @@ tf_layers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 phib_layers = [1, 3, 5, 7]
 phi_layers = [l for l in tf_layers if l not in phib_layers]
 phib_to_phi_layer_map = {1:0, 3:2, 5:4, 7:6}
+endcap_rpc_layers = [2, 4, 7, 8]
 
 prop_coord_axis_titles = {'phi': 'propagated angle #it{#Delta#phi}',
                           'eta': 'propagated #it{#Delta#eta}',
