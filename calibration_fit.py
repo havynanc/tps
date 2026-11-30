@@ -698,7 +698,8 @@ def main():
         
     f=ROOT.TFile(f"{mode}_graphs.root","UPDATE")
     f.cd()
-    ROOT.TNamed('prop_coord', prop_coord).Write()
+    if 'prop_coord' not in [key.GetName() for key in f.GetListOfKeys()]:
+        ROOT.TNamed('prop_coord', prop_coord).Write()
     command, commit = get_command_and_commit()
     for layer in layers:
         f.Delete(f'command_{layer};*')
