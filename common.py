@@ -465,7 +465,7 @@ def fitfunc_3param(x, p, *args, quantize=False):
     if abs(x[0]) > curvscale:
         term2 = -p[1]*2*curvscale*x[0]
         signk = np.sign(x[0])
-        term3 = -p[1]*signk*curvscale**2
+        term3 = p[1]*signk*curvscale**2
         if quantize:
             kdiffsq = 2 * (int((x[0]**2)/2) + int((curvscale**2)/2) - int(curvscale*abs(x[0])))
         else:
