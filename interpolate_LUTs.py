@@ -90,13 +90,13 @@ def clean_and_interpolate_graphs(barrel_graph, endcap_graph, trash_eta_zones, sa
                 y_this_eta_eval = 0
                 continue
             else:
-                y_this_eta_eval = barrel_graph.Eval(eta)
+                y_this_eta_eval = lower_eta_graph.Eval(eta)
         else:
             if zero_endcap:
                 y_this_eta_eval = 0
                 continue
             else:
-                y_this_eta_eval = endcap_graph.Eval(eta)
+                y_this_eta_eval = upper_eta_graph.Eval(eta)
         if eta < min_eta_eval:
             table[i] = y_min_eta_eval
         elif eta < max_eta_eval:
@@ -210,8 +210,8 @@ def main():
     print(f'Working in {mode} parameter mode')
 
     # load inputs and organize each parameter by if it has a barrel graph only, endcap graph only, or both
-    barrel_graph_names = [key.GetName() for key in barrel_file.GetListOfKeys() if not key.GetName().startswith(('command', 'commit'))]
-    endcap_graph_names = [key.GetName() for key in endcap_file.GetListOfKeys() if not key.GetName().startswith(('command', 'commit'))]
+    barrel_graph_names = [key.GetName() for key in barrel_file.GetListOfKeys() if not key.GetName().startswith(('command', 'commit', 'prop_coord'))]
+    endcap_graph_names = [key.GetName() for key in endcap_file.GetListOfKeys() if not key.GetName().startswith(('command', 'commit', 'prop_coord'))]
 
     input_graph_regions = {}
     for name in barrel_graph_names:
