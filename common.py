@@ -390,7 +390,7 @@ prop_coord_axis_titles = {'phi': 'propagated angle #it{#Delta#phi}',
 bending_angle_axis_title = 'bending angle #it{#phi_{b}}'
 
 # barrel if below this (equal ==> endcap but that should never happen)
-barrel_limits = [228, 228, 179, 179, 154, 154, 146, 146, 0, 0]
+barrel_limits = [228, 228, 179, 179, 154, 154, 140, 140, 0, 0]
 
 # load a python file (e.g. a config) by path and return it as a module
 def load_module_from_file(file_name):
