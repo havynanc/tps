@@ -459,16 +459,20 @@ name_3param = '3param'
 parlimits_3param = [[0, 1], [0, 1], [0, 1]]
 initparams_3param = [0, 0, 0]
 def fitfunc_3param(x, p, *args, quantize=False):
-    #curvscales = [[4096, 4096, 4096, 4096, 4096], [1024, 7168, 4096, 2048, 4096]]
     curvscale = int(args[0])
     correction_sign = int(args[1]) #should be 1 or -1
     term1 = -p[0]*x[0]
-    term2 = -p[1]*min(curvscale**2, x[0]*x[0])*np.sign(x[0])
     if abs(x[0]) > curvscale:
-        signed_curvscale = curvscale * np.sign(x[0])
-        term3 = -p[1]*2*curvscale*(x[0] - signed_curvscale)
-        term4 = -p[2]*(x[0]-signed_curvscale)*abs(x[0]-signed_curvscale)*correction_sign #times -1 if coord 2 and not layer 0 or 4
+        term2 = -p[1]*2*curvscale*x[0]
+        signk = np.sign(x[0])
+        term3 = -p[1]*signk*curvscale**2
+        if quantize:
+            kdiffsq = 2 * (int((x[0]**2)/2) + int((curvscale**2)/2) - int(curvscale*abs(x[0])))
+        else:
+            kdiffsq = (abs(x[0]) - curvscale)**2
+        term4 = -p[2]*signk*correction_sign*kdiffsq
     else:
+        term2 = -p[1]*x[0]*abs(x[0])
         term3 = 0
         term4 = 0
     if not quantize:
