@@ -167,6 +167,8 @@ def main():
     mode = args.mode
     barrel_file = ROOT.TFile.Open(args.inputBarrelFile)
     endcap_file = ROOT.TFile.Open(args.inputEndcapFile)
+    prop_coord = barrel_file.Get('prop_coord').GetTitle()
+    prop_bit_code = 'COORD' if prop_coord == 'phi' else 'ETA' if prop_coord == 'eta' else None
     outdir = args.outdir
     overwrite = args.overwrite
     os.makedirs(outdir, exist_ok=True)
@@ -288,12 +290,12 @@ def main():
         
         #headers for output file tables
         if mode == 'prop':
-            header_txt = f'  const ap_uint<BITSPROPCOORD> lt_{name}[{nbins}] = ' + '{\n'
+            header_txt = f'  const ap_uint<BITSPROP{prop_bit_code}> lt_{name}_{prop_coord}[{nbins}] = ' + '{\n'
         elif mode == 'res':
             if param == 'res0':
-                header_txt = f'  const ap_uint<BITSPROPSIGMACOORD_A> lt_{name}[{nbins}] = ' + '{\n'
+                header_txt = f'  const ap_uint<BITSPROPSIGMA{prop_bit_code}_A> lt_{name}_{prop_coord}[{nbins}] = ' + '{\n'
             elif param == 'res1':
-                header_txt = f'  const ap_uint<BITSPROPSIGMACOORD_B> lt_{name}[{nbins}] = ' + '{\n'
+                header_txt = f'  const ap_uint<BITSPROPSIGMA{prop_bit_code}_B> lt_{name}_{prop_coord}[{nbins}] = ' + '{\n'
 
         #python output file as well for use in res propagation and for sanity checks
         header_py = f'lt_{name} = [' + '\n'
