@@ -381,7 +381,10 @@ def main():
                     if (stub.quality() & 0x1) != 0:
 
                         best_stubs_by_layer[stub.tfLayer()] = stub
-                        stub_phi = int((1<<12)*stub.offline_coord1()/math.pi)
+                        if stub.tfLayer() not in phib_layers:
+                            stub_phi = int((1<<12)*stub.offline_coord1()/math.pi)
+                        else:
+                            stub_phi = int((1<<12)*stub.offline_coord1()/2) #[-2, 2) rad
                         phi_diffs_by_layer[stub.tfLayer()] = deltaPhiINT(stub_phi, gmt_phi)
                         propagated_phi = phi_propagator.propagate(gmt_phi, prop_eta, track_curvature, stub.tfLayer(), track_is_barrel[stub.tfLayer()])
                         phi_resids_by_layer[stub.tfLayer()] = deltaPhiINT(stub_phi, propagated_phi)
@@ -406,7 +409,10 @@ def main():
                     for stub in stubs_by_layer[layer]:
                         if (stub.quality() & 0x1) != 0:
 
-                            stub_phi = int((1<<12)*stub.offline_coord1()/math.pi)
+                            if stub.tfLayer() not in phib_layers:
+                                stub_phi = int((1<<12)*stub.offline_coord1()/math.pi)
+                            else:
+                                stub_phi = int((1<<12)*stub.offline_coord1()/2) #[-2, 2) rad
                             propagated_phi = phi_propagator.propagate(gmt_phi, prop_eta, track_curvature, layer, track_is_barrel[layer])
                             phi_resid = deltaPhiINT(stub_phi, propagated_phi)
 
