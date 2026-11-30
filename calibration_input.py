@@ -216,7 +216,7 @@ def parseArgs(argv=None):
     parser.add_argument('--kBins', type=int, default=81, help='number of bins for k (default: 81) (note: use a power of 3 for rebinning to still be centered at 0)')
     parser.add_argument('--propCoordBins', type=int, default=128, help='number of bins for prop coord (default: 128)')
     parser.add_argument('--propZ0Adjustment', action='store_true', help='whether to adjust for track z0 for eta-like propagations')
-    parser.add_argument('--requiredEtaQualities', type=int, nargs='+', help='only allow stubs with these eta qualities')
+    parser.add_argument('--requiredEtaQualities', type=int, nargs='+', default=[0, 1], help='only allow stubs with these eta qualities')
     args = parser.parse_args(argv)
     return args
 
