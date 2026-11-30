@@ -381,7 +381,7 @@ def main():
                     if (stub.quality() & 0x1) != 0:
 
                         best_stubs_by_layer[stub.tfLayer()] = stub
-                        if stub.tfLayer() not in phib_layers:
+                        if not ((layer in phib_layers) and stub.isBarrel()):
                             stub_phi = int((1<<12)*stub.offline_coord1()/math.pi)
                         else:
                             stub_phi = int((1<<12)*stub.offline_coord1()/2) #[-2, 2) rad
@@ -409,7 +409,7 @@ def main():
                     for stub in stubs_by_layer[layer]:
                         if (stub.quality() & 0x1) != 0:
 
-                            if stub.tfLayer() not in phib_layers:
+                            if not ((layer in phib_layers) and stub.isBarrel()):
                                 stub_phi = int((1<<12)*stub.offline_coord1()/math.pi)
                             else:
                                 stub_phi = int((1<<12)*stub.offline_coord1()/2) #[-2, 2) rad
